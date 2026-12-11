@@ -31,7 +31,7 @@ node scripts/99-cleanup.mjs    # deletes the project
 ```
 
 Node.js 20.19 or newer. Keys are read from `.secrets.env`, never from the
-command line. Each result line carries a hash of the code that produced it.
+command line. Each result line carries a hash of the code files that produced it (`stamp`) and the commit. Before publishing we rewrote the history once to redact a local path from the setup error record, so the `commit` values in `results/` are the old hashes: `58fc3c1` is now `c3598c2`, and `a837394` is `b26d72d`.
 
 ## Notes
 
