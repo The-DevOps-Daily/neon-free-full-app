@@ -1,0 +1,18 @@
+{
+  "name": "neon-free-full-app",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20.19" },
+  "scripts": {
+    "setup": "node scripts/01-setup.mjs",
+    "measure": "node scripts/02-measure.mjs",
+    "report": "node scripts/03-report.mjs",
+    "cleanup": "node scripts/99-cleanup.mjs"
+  },
+  "dependencies": {
+    "@neon/config": "1.14.8",
+    "@neon/env": "2.1.11",
+    "neon": "9.10.0",
+    "pg": "8.23.1"
+  }
+}
