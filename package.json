@@ -2,11 +2,14 @@
   "name": "neon-free-full-app",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=20.19" },
+  "engines": {
+    "node": ">=20.19"
+  },
   "scripts": {
     "setup": "node scripts/01-setup.mjs",
-    "measure": "node scripts/02-measure.mjs",
-    "report": "node scripts/03-report.mjs",
+    "web-branch": "node scripts/02-web-branch.mjs",
+    "measure": "node scripts/03-measure.mjs",
+    "report": "node scripts/04-report.mjs",
     "cleanup": "node scripts/99-cleanup.mjs"
   },
   "dependencies": {

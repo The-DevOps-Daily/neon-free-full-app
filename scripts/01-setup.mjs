@@ -1,7 +1,7 @@
-// Two Neon projects with the Free plan's compute settings, each deployed as
-// the full backend in neon.ts (Postgres, Managed Better Auth, a bucket, one function):
-//   cron: with a schedule trigger (CRON, default every 10 minutes) and no other traffic
-//   web:  no trigger, used for first-request-after-idle timings
+// A Neon project with the Free plan's compute settings, deployed as the full
+// backend in neon.ts (Postgres, Managed Better Auth, a bucket, one function)
+// with a schedule trigger (CRON, default every 10 minutes) and no other traffic.
+// 02-web-branch.mjs then adds the "web" branch for first-request timings.
 // Credentials go to .state/ (gitignored); ids to .state/state.json.
 //
 //   node scripts/01-setup.mjs
@@ -22,7 +22,7 @@ mkdirSync(".state", { recursive: true });
 const freeSettings = { autoscaling_limit_min_cu: 0.25, autoscaling_limit_max_cu: 2, suspend_timeout_seconds: 300 };
 const state = { cron: CRON, projects: {} };
 
-for (const name of ["cron", "web"]) {
+for (const name of ["cron"]) {
   rmSync(".neon", { recursive: true, force: true });
   rmSync(".env.local", { force: true });
   const t0 = now();
@@ -37,7 +37,7 @@ for (const name of ["cron", "web"]) {
   });
   await waitOps(api, project.id);
   sh("npx", ["neon", "link", "--project-id", project.id, "-y", "--no-config"], cliEnv);
-  const deploy = sh("npx", ["neon", "deploy", "-y"], { ...cliEnv, ...(name === "cron" ? { CRON } : { CRON: "" }) });
+  const deploy = sh("npx", ["neon", "deploy", "-y"], { ...cliEnv, CRON });
   const env = loadEnv(".env.local");
   const c = new pg.Client({ connectionString: need(env, "DATABASE_URL_UNPOOLED") });
   await c.connect();

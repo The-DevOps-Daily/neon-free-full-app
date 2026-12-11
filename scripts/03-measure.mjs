@@ -7,14 +7,14 @@
 // At the end, read the trigger's own log (cron_runs) and both branches'
 // compute counters.
 //
-//   node scripts/02-measure.mjs [minutes=66]
+//   node scripts/03-measure.mjs [minutes=72]
 import pg from "pg";
 import { readFileSync } from "node:fs";
 import { loadEnv, need } from "./lib/env.mjs";
 import { neonApi } from "./lib/neonapi.mjs";
 import { resultsFile, now, sleep, fetchT } from "./lib/run.mjs";
 
-const minutes = Number(process.argv[2] ?? 66);
+const minutes = Number(process.argv[2] ?? 72);
 const secrets = loadEnv(".secrets.env");
 const api = neonApi(need(secrets, "NEON_API_KEY"));
 const state = JSON.parse(readFileSync(".state/state.json", "utf8"));
@@ -66,13 +66,19 @@ const webLoop = (async () => {
   while (Date.now() < end - 120000) {
     cycle++;
     const before = await epState(web);
-    const first = await stats();
-    out.write({ type: "web-first", cycle, computeBefore: before, ...first });
-    for (let i = 0; i < 5; i++) {
-      await sleep(1000);
-      out.write({ type: "web-warm", cycle, i, ...(await stats()) });
+    // A request that fails or times out (30 s) is a result too: record it and go on.
+    try {
+      const first = await stats();
+      out.write({ type: "web-first", cycle, computeBefore: before, ...first });
+      for (let i = 0; i < 5; i++) {
+        await sleep(1000);
+        out.write({ type: "web-warm", cycle, i, ...(await stats()) });
+      }
+      console.log(`cycle ${cycle}: compute ${before}, first ${first.clientMs} ms (db ${Math.round(first.dbMs)} ms, isolate ${first.isolateAgeMs} ms old)`);
+    } catch (e) {
+      out.write({ type: "web-error", cycle, computeBefore: before, error: String(e).slice(0, 300) });
+      console.log(`cycle ${cycle}: compute ${before}, FAILED ${e}`);
     }
-    console.log(`cycle ${cycle}: compute ${before}, first ${first.clientMs} ms (db ${Math.round(first.dbMs)} ms, isolate ${first.isolateAgeMs} ms old)`);
     await sleep(600000);
   }
 })();
