@@ -40,13 +40,8 @@ command line. Each result line carries a hash of the code files that produced it
 - The setup file in `results/` ends with an error record: our organization hit
   its project cap when the first version of the script tried to create a second
   project. That is why the web app is a child branch of the same project.
-- Our run (11 December 2026, `results/`) stopped one cycle early: the 7th web
-  request (12:00:37 UTC) timed out after 30 seconds, and the script did not yet
-  catch that (it does now). The project's operations list shows that compute
-  start took 117 seconds; every other start took 0 to 3 seconds. Two manual
-  requests during that window also failed (no response in 40 s, then HTTP 502
-  after 35 s), and the next one answered in 2.1 s. `05-after.mjs` collected the
-  trigger log and the operations after that.
+- Our run (11 December 2026, `results/`) stopped one cycle early; `05-after.mjs`
+  collected the trigger log and the operations after that.
 - One session, one region (AWS eu-central-1), from a client about 45 ms of
   round trip away. Your numbers will differ.
 
