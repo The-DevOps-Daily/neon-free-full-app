@@ -25,8 +25,8 @@ cp .env.example .secrets.env   # NEON_API_KEY and NEON_ORG_ID
 node scripts/01-setup.mjs      # project + deploy, trigger every 10 min (CRON env to change)
 node scripts/02-web-branch.mjs # the web branch
 node scripts/03-measure.mjs 72 # about 72 minutes
-node scripts/04-report.mjs results/measure-<stamp>.jsonl
-node scripts/05-after.mjs <start time, ISO>  # cron log, counters, compute operations
+node scripts/04-report.mjs results/measure-<stamp>.jsonl results/after-<stamp>.jsonl
+node scripts/05-after.mjs <start time, ISO>  # cron log, counters, compute operations (run before 04)
 node scripts/99-cleanup.mjs    # deletes the project
 ```
 
