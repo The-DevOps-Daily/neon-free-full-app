@@ -61,6 +61,8 @@ async function stats() {
 // The web app: wait until its compute is idle, then the first request, then warm ones.
 const webLoop = (async () => {
   let cycle = 0;
+  // Start once the compute has scaled to zero after setup (at most 10 minutes).
+  for (let i = 0; i < 120 && (await epState(web)) !== "idle"; i++) await sleep(5000);
   while (Date.now() < end - 120000) {
     cycle++;
     const before = await epState(web);
