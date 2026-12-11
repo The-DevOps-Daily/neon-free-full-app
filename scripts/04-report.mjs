@@ -2,10 +2,10 @@
 // compute awake, the trigger delivery delay, and the web app's first request
 // after the compute had scaled to zero.
 //
-//   node scripts/04-report.mjs results/measure-<stamp>.jsonl
+//   node scripts/04-report.mjs results/measure-<stamp>.jsonl [results/after-<stamp>.jsonl]
 import { readFileSync } from "node:fs";
 
-const rows = readFileSync(process.argv[2], "utf8").trim().split("\n").map((l) => JSON.parse(l));
+const rows = process.argv.slice(2).flatMap((f) => readFileSync(f, "utf8").trim().split("\n").map((l) => JSON.parse(l)));
 const med = (a) => {
   const s = [...a].sort((x, y) => x - y);
   return s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2;
